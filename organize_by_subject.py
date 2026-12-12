@@ -147,6 +147,7 @@ class openFolders:
     def open_folder(self):
         try:
             files = os.listdir(self.folder_path)
+            files = [f for f in files if os.path.isfile(os.path.join(self.folder_path, f))]
             return files
         except Exception as e:
             return [f"Error opening folder: {str(e)}"]
