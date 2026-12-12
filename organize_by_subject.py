@@ -148,7 +148,7 @@ class openFolders:
         self.folder_path = folder_path
         check_path(self.folder_path)
         self.files = self.open_folder()
-        #self.remove_files()
+        self.remove_files()
 
     def open_folder(self):
         try:
@@ -174,23 +174,32 @@ if __name__ == "__main__":
     folder_path = 'C:\\Users\\debra\\Downloads\\'
     folder_opener = openFolders(folder_path)
     files = folder_opener.open_folder()
+    print("Files in folder:", files)
 
     for file_name in files:
         file_path = os.path.join(folder_path, file_name)
-
+        print(f"Processing file: {file_path}")
         if os.path.isdir(file_path):
             continue  
 
         document_opener = openDocuments(file_path)
+        print(f"Opening document: {file_path}")
+        print(f"Detected file type: {detectDocumentType(file_name).file_type}")
+        print(f"Detected file name: {file_name}")
         
         text_content = document_opener.open_document()
+        
+        print(f"Extracted text content from {file_name}: {text_content}")
+
         subject_detector = detectSubjects(text_content)
+        print(f"Detected subjects in {file_name}: {subject_detector.subjects_dict}")    
+        
+
         subjects = subject_detector.get_subjects_dict()
+        print(f"Subjects detected in {file_name}: {subjects}")
 
         top_topics = subject_detector.get_most_common_topics(5)
 
-
-
-
+        print(f"Document: {file_name}, Subjects: {subject_detector.subjects_dict}, Top Topics: {subject_detector.get_most_common_topics(5)}")
 
 
