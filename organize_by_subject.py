@@ -173,7 +173,7 @@ class openFolders:
 if __name__ == "__main__":
     folder_path = 'C:\\Users\\debra\\Downloads\\'
     folder_opener = openFolders(folder_path)
-    files = folder_opener.open_folder()
+    files = folder_opener.files
     print("Files in folder:", files)
 
     for file_name in files:
