@@ -1,0 +1,169 @@
+import spacy
+from collections import Counter
+from docx import Document
+import fitz
+from pathlib import Path
+from clean_dir import file_types, check_path
+import os 
+from pptx import Presentation
+import re 
+import openpyxl
+
+
+# possibly split this module into multiple classes and more specifically have organize_by_subject and organize_by_ext share certain functions like file types and check paths. 
+# perhaps even have an abstract class for organize_by_subject and organize_by_ext or pull helper functions out 
+
+# pip install python-docx
+# pip install pymupdf
+# pip install python-pptx
+
+# Reference: https://spacy.io/api/doc
+# Key spaCy functions you'll likely need:
+# - nlp() - Load and process text
+# - Doc.ents - Extract named entities (potential subjects)
+# - Doc.noun_chunks - Extract noun phrases (common subjects)
+# - Token.pos_ - Part-of-speech tags (NOUN, PROPN, etc.)
+# - Token.dep_ - Dependency labels (nsubj, nsubjpass for identifying subjects)
+# - Matcher - Pattern-based matching for custom subject rules
+# See: https://spacy.io/usage/linguistic-features for detailed examples
+FILE_TYPES = ['WordProcessing', 'Presentations', 'Spreadsheets', 'Text', 'PDF']
+
+class compare_subjects(self):
+    def __init__(self, list_of_dicts_of_lists):
+        self.lists = list_of_dicts_of_lists
+        self.similarity_scores = {}
+        self.groups = {}
+
+    def get_simmilarity_scores(self):
+        for i in range(len(self.lists)):
+            for j in range(i + 1, len(self.lists)):
+                key1, key2 = self.lists[i].keys() , self.lists[i].keys()
+                list_a = self.lists[i].items()
+                list_b = self.lists[j].items()
+
+                # Calculate similarity
+                c1, c2 = Counter(list_a), Counter(list_b)
+                intersection = sum((c1 & c2).values())
+                union = sum((c1 | c2).values())
+
+                similarity = (intersection / union) * 100
+                self.similarity_scores[i][j] = similarity
+                
+    def group_items(self, similarity_score, threshold):
+        if similarity_score > threshold:
+            #add a group
+            self.groups 
+
+
+class detectSubjects:
+    def __init__(self, text):
+        self.text = text
+        self.subjects = []
+
+        self.doc = self.load_text(self.text)
+        
+        self.subjects_dict = self.get_subjects_dict()
+
+    def get_subjects_dict(self):
+        dict_of_subjects = {chunk.root.lemma_.lower()
+                              for chunk in self.doc.noun_chunks
+                              if chunk.root.pos_ in ("NOUN", "PROPN") and not chunk.root.is_stop}
+        return dict_of_subjects 
+
+    def get_most_common_topics(self, num):
+        return Counter(self.subjects_dict).most_common(num)
+
+    def load_text(self):
+        nlp = spacy.load("en_core_web_md")
+        doc = nlp(self.text)
+        return doc 
+
+
+class openDocuments:
+    def __init__(self, document_path):
+        self.document_path = document_path 
+
+    def open_document(self):
+        file_type = detectDocumentType(Path(self.document_path).name).file_type
+        if file_type == FILE_TYPES[0]:
+            self.open_word()
+        if file_type == FILE_TYPES[1]:
+            self.open_pptx()
+        if file_type == FILE_TYPES[4]:
+            self.open_pdf()
+        if file_type == FILE_TYPES[3]:
+            self.open_txt()
+        if file_type == FILE_TYPES[2]:
+            self.open_xlsx()
+
+    def open_word(self):
+        doc = Document(self.document_path)
+        full_text = "\n".join([para.text for para in doc.paragraphs])
+        return full_text
+
+    def open_pdf(self):
+        reader = fitz.open(self.document_path)
+        full_text = "\n".join(page.get_text("text") for page in reader)
+        reader.close()
+        return full_text
+
+    def open_txt(self):
+        content = Path(self.document_path).read_text(encoding="utf-8")
+        return content 
+  
+    def open_pptx(self):
+        prs = Presentation(self.document_path)
+        text_runs = []
+
+        for slide_num, slide in enumerate(prs.slides, start=1):
+            text_runs.append(f"--- Slide {slide_num} ---")
+            for shape in slide.shapes:
+                if hasattr(shape, "text") and shape.text.strip():
+                    text_runs.append(shape.text.strip())
+                
+        return "\n".join(text_runs)
+
+    def open_xlsx(self):
+      # Load workbook (data_only=True reads evaluated values instead of formulas)
+      wb = openpyxl.load_workbook(self.document_path, data_only=True)
+      words = []
+
+      for sheet in wb.worksheets:
+        for row in sheet.iter_rows(values_only=True):
+          for cell in row:
+            if cell is not None:
+              # Convert cell to string and extract sequences of letters only
+              cell_words = re.findall(r"[a-zA-Z]+", str(cell))
+              words.extend(cell_words)
+
+      return " ".join(words) + " " + Path(self.document_path).stem 
+
+
+class detectDocumentType:
+    def __init__(self, document_name):
+        file_types_ = file_types()
+        self.detect_type()
+        
+    def detect_type(self):
+        ext = os.path.splitext(self.document_name)[1]
+        for each in FILE_TYPES:
+            if ext in self.file_types_[each]:
+                file_type = each 
+        self.file_type 
+
+
+if __name__ == "__main__":
+    document_path = ""
+    document_name = Path(document_path).stem 
+    document_name_ext = Path(document_path).name
+
+    openDocuments(input())
+
+    detectDocumentType()
+
+
+
+
+
+
+
