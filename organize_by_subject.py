@@ -58,7 +58,7 @@ class detectSubjects:
         self.text = text
         self.subjects = []
 
-        self.doc = self.load_text(self.text)
+        self.doc = self.load_text()
         
         self.subjects_dict = self.get_subjects_dict()
 
