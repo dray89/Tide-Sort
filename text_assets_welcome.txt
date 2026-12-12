@@ -1,0 +1,61 @@
+WELCOME SCREEN TEXT ASSETS
+==========================
+
+TITLE
+-----
+Text: "Tide Sort"
+Color: RGB 179, 114, 42
+Size: 28px
+Thickness: 1 (with offset pattern for bold effect)
+
+SUBTITLE
+--------
+Text: "Organize the files in your folders by extension"
+Color: RGB 129, 60, 48
+Size: 14px
+Thickness: 1 (with offset pattern for bold effect)
+
+EULA TEXT (PART 1 - REGULAR)
+-----------------------------
+Text: "By using Tide Sort, you agree to the "
+Color: RGB 8, 23, 25
+Size: 10px
+
+EULA TEXT (PART 2 - LINK)
+--------------------------
+Text: "end user license agreement."
+Color: RGB 21, 101, 192
+Size: 10px
+
+FEATURE CARD TITLES
+-------------------
+
+1. "Photos"
+   Color: RGB 68, 12, 18
+   Size: 14px
+   Thickness: 1
+
+2. "PDF Files"
+   Color: RGB 124, 41, 25
+   Size: 14px
+   Thickness: 1
+
+3. "Word Processing"
+   Color: RGB 124, 33, 6
+   Size: 14px
+   Thickness: 1
+
+4. "Spreadsheets"
+   Color: RGB 16, 20, 10
+   Size: 14px
+   Thickness: 1
+
+5. "Audio Files"
+   Color: RGB 30, 42, 48
+   Size: 14px
+   Thickness: 1
+
+6. "Videos"
+   Color: RGB 34, 53, 54
+   Size: 14px
+   Thickness: 1

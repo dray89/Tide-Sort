@@ -1,0 +1,9 @@
+# Core dependencies for Tide Sort
+# GUI and Graphics
+glfw>=2.5.0
+PyOpenGL>=3.1.0
+Pillow>=10.0.0
+numpy>=1.24.0
+
+# Note: tkinter is included with Python on Windows
+# For Linux/Mac, install python3-tk via system package manager

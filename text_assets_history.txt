@@ -1,0 +1,74 @@
+HISTORY SCREEN TEXT ASSETS
+==========================
+
+TITLE
+-----
+Text: "History"
+Color: RGB 105, 24, 0
+Size: 24px
+
+SUBTITLE
+--------
+Text: "You've organized a total of {number} files!"
+Color: RGB 122, 60, 15
+Size: 14px
+Thickness: 1 (with offset pattern for bold effect)
+
+BUTTON TEXT (All on white textured buttons)
+--------------------------------------------
+Button 1: "Lifetime"
+Color: RGB 255, 255, 255
+Size: 14px
+Thickness: 3 (with offset pattern for bold effect)
+
+Button 2: "Detail"
+Color: RGB 255, 255, 255
+Size: 14px
+Thickness: 3 (with offset pattern for bold effect)
+
+Button 3: "Summary"
+Color: RGB 255, 255, 255
+Size: 14px
+Thickness: 3 (with offset pattern for bold effect)
+
+SEARCH BAR PLACEHOLDER (Detail View)
+------------------------------------
+Text: "Search by filename or date (YYYY-MM-DD)..."
+Color: RGB 150, 150, 150
+Size: 12px
+
+SEARCH BAR PLACEHOLDER (Summary View)
+-------------------------------------
+Text: "Search by date, folder path, or folder..."
+Color: RGB 150, 150, 150
+Size: 12px
+
+SEARCH BAR TEXT (User Input)
+----------------------------
+Color: RGB 0, 0, 0
+Size: 12px
+
+TABLE HEADERS (All tables use same style)
+-----------------------------------------
+Color: RGB 0, 0, 0
+Size: 12px
+
+Lifetime Headers:
+  - "Extension"
+  - "Files Organized"
+
+Summary Headers:
+  - "Date/Time"
+  - "Folder Path"
+  - "Files Moved"
+
+Detail Headers:
+  - "Filename"
+  - "Extension"
+  - "Date"
+  - "Time"
+
+TABLE DATA (All Tables)
+-----------------------
+Color: RGB 45, 55, 72
+Size: 12px

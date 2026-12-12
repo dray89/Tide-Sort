@@ -1,0 +1,21 @@
+ORGANIZER SCREEN TEXT ASSETS
+============================
+
+TITLE
+-----
+Text: "Tide Sort"
+Color: RGB 163, 108, 52
+Size: 24px
+Thickness: 1 (with offset pattern for bold effect)
+
+PATH LABEL
+----------
+Text: "Select Folder to Organize:"
+Color: RGB 200, 135, 85
+Size: 14px
+
+PLACEHOLDER TEXT
+----------------
+Text: "No folder selected"
+Color: RGB 150, 150, 150
+Size: 12px

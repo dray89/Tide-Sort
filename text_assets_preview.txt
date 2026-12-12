@@ -1,0 +1,9 @@
+PREVIEW SCREEN TEXT ASSETS
+==========================
+
+TITLE
+-----
+Text: "Summary"
+Color: RGB 160, 107, 54
+Size: 24px
+Thickness: 1 (with offset pattern for bold effect)

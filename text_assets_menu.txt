@@ -1,0 +1,29 @@
+MENU SIDEBAR TEXT ASSETS
+========================
+
+All menu items have two states: ACTIVE and INACTIVE
+
+MENU ITEM: "Welcome"
+---------------------
+Active Color: RGB 105, 24, 0
+Inactive Color: RGB 130, 50, 30
+Size: 12px
+
+MENU ITEM: "Organizer"
+-----------------------
+Active Color: RGB 105, 24, 0
+Inactive Color: RGB 130, 50, 30
+Size: 12px
+
+MENU ITEM: "History"
+---------------------
+Active Color: RGB 105, 24, 0
+Inactive Color: RGB 130, 50, 30
+Size: 12px
+
+MENU ITEM: "Contact Support"
+-----------------------------
+Active Color: RGB 105, 24, 0
+Inactive Color: RGB 130, 50, 30
+Size: 12px
+
