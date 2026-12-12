@@ -60,9 +60,12 @@ class detectSubjects:
         return Counter(self.subjects_dict).most_common(num)
 
     def load_text(self):
-        nlp = spacy.load("en_core_web_md")
-        doc = nlp(self.text)
-        return doc 
+        if self.text is None or self.text.strip() == "":
+            pass  # Handle empty text case
+        else:
+            nlp = spacy.load("en_core_web_md")
+            doc = nlp(self.text)
+            return doc 
 
 
 class openDocuments:
