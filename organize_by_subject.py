@@ -1,17 +1,15 @@
 import spacy
 from collections import Counter
 from docx import Document
-import fitz
+import pdfplumber
 from pathlib import Path
 from clean_dir import file_types, check_path
+# possibly split this module into multiple classes and more specifically have organize_by_subject and organize_by_ext share certain functions like file types and check paths. 
+# perhaps even have an abstract class for organize_by_subject and organize_by_ext or pull helper functions out 
 import os 
 from pptx import Presentation
 import re 
 import openpyxl
-
-
-# possibly split this module into multiple classes and more specifically have organize_by_subject and organize_by_ext share certain functions like file types and check paths. 
-# perhaps even have an abstract class for organize_by_subject and organize_by_ext or pull helper functions out 
 
 # pip install python-docx
 # pip install pymupdf
@@ -101,11 +99,12 @@ class openDocuments:
         full_text = "\n".join([para.text for para in doc.paragraphs])
         return full_text
 
-    def open_pdf(self):
-        reader = fitz.open(self.document_path)
-        full_text = "\n".join(page.get_text("text") for page in reader)
-        reader.close()
-        return full_text
+   def open_pdf(self):
+        full_text = []
+        with pdfplumber.open(self.document_path) as pdf:
+            for page in pdf.pages:
+                full_text.append(page.extract_text())
+        return "\n".join(full_text)
 
     def open_txt(self):
         content = Path(self.document_path).read_text(encoding="utf-8")
