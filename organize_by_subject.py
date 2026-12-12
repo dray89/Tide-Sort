@@ -14,7 +14,7 @@ import openpyxl
 
 FILE_TYPES = ['WordProcessing', 'Presentations', 'Spreadsheets', 'Text', 'PDF']
 
-class compare_subjects(self):
+class compare_subjects:
     def __init__(self, list_of_dicts_of_lists):
         self.lists = list_of_dicts_of_lists
         self.similarity_scores = {}
