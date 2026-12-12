@@ -46,9 +46,11 @@ class detectSubjects:
         self.text = text
         self.subjects = []
 
-        self.doc = self.load_text()
-        
-        self.subjects_dict = self.get_subjects_dict()
+        if self.text is None or self.text.strip() == "":
+            pass  # Handle empty text case
+        else:
+            self.doc = self.load_text()
+            self.subjects_dict = self.get_subjects_dict()
 
     def get_subjects_dict(self):
         dict_of_subjects = {chunk.root.lemma_.lower()
@@ -60,12 +62,9 @@ class detectSubjects:
         return Counter(self.subjects_dict).most_common(num)
 
     def load_text(self):
-        if self.text is None or self.text.strip() == "":
-            pass  # Handle empty text case
-        else:
-            nlp = spacy.load("en_core_web_md")
-            doc = nlp(self.text)
-            return doc 
+        nlp = spacy.load("en_core_web_md")
+        doc = nlp(self.text)
+        return doc 
 
 
 class openDocuments:
