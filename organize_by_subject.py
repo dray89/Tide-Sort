@@ -161,18 +161,27 @@ class openFolders:
             files = os.listdir(self.folder_path)
             return files
         except Exception as e:
-            return f"Error opening folder: {str(e)}"
+            return [f"Error opening folder: {str(e)}"]
 
 
 if __name__ == "__main__":
-    document_path = ""
-    document_name = Path(document_path).stem 
-    document_name_ext = Path(document_path).name
+    folder_path = 'C:\\Users\\debra\\Downloads\\'
+    folder_opener = openFolders(folder_path)
+    files = folder_opener.open_folder()
 
-    openDocuments(input())
+    for file_name in files:
+        file_path = os.path.join(folder_path, file_name)
 
-    detectDocumentType()
+        if os.path.isdir(file_path):
+            continue  
 
+        document_opener = openDocuments(file_path)
+        
+        text_content = document_opener.open_document()
+        subject_detector = detectSubjects(text_content)
+        subjects = subject_detector.get_subjects_dict()
+
+        top_topics = subject_detector.get_most_common_topics(5)
 
 
 
