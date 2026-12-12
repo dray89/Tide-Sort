@@ -99,7 +99,7 @@ class openDocuments:
         full_text = "\n".join([para.text for para in doc.paragraphs])
         return full_text
 
-   def open_pdf(self):
+    def open_pdf(self):
         full_text = []
         with pdfplumber.open(self.document_path) as pdf:
             for page in pdf.pages:
@@ -140,7 +140,8 @@ class openDocuments:
 
 class detectDocumentType:
     def __init__(self, document_name):
-        file_types_ = file_types()
+        self.document_name = document_name
+        self.file_types_ = file_types()
         self.detect_type()
         
     def detect_type(self):
@@ -148,7 +149,19 @@ class detectDocumentType:
         for each in FILE_TYPES:
             if ext in self.file_types_[each]:
                 file_type = each 
-        self.file_type 
+        self.file_type = file_type
+
+class openFolders:
+    def __init__(self, folder_path):
+        self.folder_path = folder_path
+        check_path(self.folder_path)
+
+    def open_folder(self):
+        try:
+            files = os.listdir(self.folder_path)
+            return files
+        except Exception as e:
+            return f"Error opening folder: {str(e)}"
 
 
 if __name__ == "__main__":
