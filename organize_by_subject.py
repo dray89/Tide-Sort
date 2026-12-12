@@ -135,11 +135,11 @@ class detectDocumentType:
         self.detect_type()
         
     def detect_type(self):
-        ext = os.path.splitext(self.document_name)[1]
-        for each in FILE_TYPES:
-            if ext in self.file_types_[each]:
-                file_type = each 
-            else: 
+        for file_name, extension in self.file_types_.items():
+            if any(self.document_name.lower().endswith(ext) for ext in extension):
+                file_type = file_name
+                break
+            else:
                 file_type = "Unsupported"
         self.file_type = file_type
 
@@ -147,9 +147,8 @@ class openFolders:
     def __init__(self, folder_path):
         self.folder_path = folder_path
         check_path(self.folder_path)
-        self.detection_tool = detectDocumentType()
         self.files = self.open_folder()
-        self.remove_files()
+        #self.remove_files()
 
     def open_folder(self):
         try:
@@ -160,13 +159,16 @@ class openFolders:
             return [f"Error opening folder: {str(e)}"]
 
     def remove_files(self):
+        unsupported_files = []
         for each in self.files:
+            self.detection_tool = detectDocumentType(each)
             if each == "Error opening folder":
                 continue
-            elif self.detection_tool.detect_type(each).file_type not in FILE_TYPES:
-                self.files.remove(each)
+            elif self.detection_tool.file_type not in FILE_TYPES:
+                unsupported_files.append(each)
             else:
                 continue
+        self.files = [f for f in self.files if f not in unsupported_files]
 
 if __name__ == "__main__":
     folder_path = 'C:\\Users\\debra\\Downloads\\'
