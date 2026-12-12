@@ -1,0 +1,46 @@
+﻿# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+
+# Visual Studio
+.vs/
+.vscode/
+.idea/
+*.sln.iml
+
+# Python
+__pycache__/
+*.py[cod]
+*.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDE
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+.env
+*.log
