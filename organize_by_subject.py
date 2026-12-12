@@ -10,20 +10,8 @@ import os
 from pptx import Presentation
 import re 
 import openpyxl
-
-# pip install python-docx
-# pip install pymupdf
-# pip install python-pptx
-
 # Reference: https://spacy.io/api/doc
-# Key spaCy functions you'll likely need:
-# - nlp() - Load and process text
-# - Doc.ents - Extract named entities (potential subjects)
-# - Doc.noun_chunks - Extract noun phrases (common subjects)
-# - Token.pos_ - Part-of-speech tags (NOUN, PROPN, etc.)
-# - Token.dep_ - Dependency labels (nsubj, nsubjpass for identifying subjects)
-# - Matcher - Pattern-based matching for custom subject rules
-# See: https://spacy.io/usage/linguistic-features for detailed examples
+
 FILE_TYPES = ['WordProcessing', 'Presentations', 'Spreadsheets', 'Text', 'PDF']
 
 class compare_subjects(self):
