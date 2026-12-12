@@ -73,14 +73,16 @@ class openDocuments:
         file_type = detectDocumentType(Path(self.document_path).name).file_type
         if file_type == FILE_TYPES[0]:
             self.open_word()
-        if file_type == FILE_TYPES[1]:
+        elif file_type == FILE_TYPES[1]:
             self.open_pptx()
-        if file_type == FILE_TYPES[4]:
+        elif file_type == FILE_TYPES[4]:
             self.open_pdf()
-        if file_type == FILE_TYPES[3]:
+        elif file_type == FILE_TYPES[3]:
             self.open_txt()
-        if file_type == FILE_TYPES[2]:
+        elif file_type == FILE_TYPES[2]:
             self.open_xlsx()
+        else:
+            pass
 
     def open_word(self):
         doc = Document(self.document_path)
@@ -137,12 +139,17 @@ class detectDocumentType:
         for each in FILE_TYPES:
             if ext in self.file_types_[each]:
                 file_type = each 
+            else: 
+                file_type = "Unsupported"
         self.file_type = file_type
 
 class openFolders:
     def __init__(self, folder_path):
         self.folder_path = folder_path
         check_path(self.folder_path)
+        self.detection_tool = detectDocumentType()
+        self.files = self.open_folder()
+        self.remove_files()
 
     def open_folder(self):
         try:
@@ -152,6 +159,14 @@ class openFolders:
         except Exception as e:
             return [f"Error opening folder: {str(e)}"]
 
+    def remove_files(self):
+        for each in self.files:
+            if each == "Error opening folder":
+                continue
+            elif self.detection_tool.detect_type(each).file_type not in FILE_TYPES:
+                self.files.remove(each)
+            else:
+                continue
 
 if __name__ == "__main__":
     folder_path = 'C:\\Users\\debra\\Downloads\\'
