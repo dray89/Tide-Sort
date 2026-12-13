@@ -1,6 +1,7 @@
 import spacy
 from collections import Counter
 from docx import Document
+import PyPDF2
 import pdfplumber
 from pathlib import Path
 from clean_dir import file_types, check_path
@@ -19,17 +20,27 @@ class compareSubjects:
         self.lists = list_of_dicts_of_lists
         self.similarity_scores = {}
         self.groups = {}
-        self.get_simmilarity_scores()
 
-    def get_simmilarity_scores(self):
+        self.get_similarity_scores()
+
+    def get_similarity_scores(self):
+        print("+++++++++++++++++++ DEBUG: ++++++++++++++++ \n", self.lists)
         for i in range(len(self.lists)):
+            print("++++++++++++++ DEBUG +++++++++++++++++++ \n", i)
             for j in range(i + 1, len(self.lists)):
-                key1, key2 = self.lists[i].keys() , self.lists[i].keys()
-                list_a = self.lists[i].items()
-                list_b = self.lists[j].items()
+                
+                dict_a = self.lists[i]
+                dict_b = self.lists[j]
 
+                key1, key2 = list(self.lists[i].keys())[0] , list(self.lists[j].keys())[0]
+
+                print("################### DEBUG ############################### \n" , key1)
+                print("###################### DEBUG ############################# \n", dict_a[key1])
+                print("###################### DEBUG ############################# \n", key2)
+                print("###################### DEBUG ############################# \n", dict_b[key2])
+                
                 # Calculate similarity
-                c1, c2 = Counter(list_a), Counter(list_b)
+                c1, c2 = Counter(dict_a[key1]), Counter(dict_b[key2])
                 intersection = sum((c1 & c2).values())
                 union = sum((c1 | c2).values())
 
@@ -49,24 +60,23 @@ class detectSubjects:
 
         if self.text is None or self.text.strip() == "":
             self.doc = None
-            self.subjects_dict = set()
         else:
             self.doc = self.load_text()
-            self.subjects_dict = self.get_subjects_dict()
+            self.subjects = self.get_subjects()
 
-    def get_subjects_dict(self):
+    def get_subjects(self):
         named_entities = {ent.text.lower() for ent in self.doc.ents if ent.label_ in ("PERSON", "ORG", "GPE", "LOC")}
 
         common_nouns = {chunk.root.lemma_.lower() for chunk in self.doc.noun_chunks if chunk.root.pos_ == "NOUN" and not chunk.root.is_stop
                         and len(chunk.root.text) > 4  # Only meaningful-length nouns
                         and chunk.root.lemma_.isupper() == False}  # Exclude all-caps abbreviations
 
-        dict_of_subjects = named_entities | common_nouns
-        return dict_of_subjects
+        subjects = named_entities | common_nouns
+        return subjects
 
 
     def get_most_common_topics(self, num):
-        return Counter(self.subjects_dict).most_common(num)
+        return Counter(self.subjects).most_common(num)
 
     def load_text(self):
         nlp = spacy.load("en_core_web_md")
@@ -100,7 +110,6 @@ class openDocuments:
 
     def open_pdf(self):
         """Extract text from PDF with better word spacing."""
-        import PyPDF2
         
         full_text = []
         try:
@@ -227,9 +236,12 @@ if __name__ == "__main__":
     files = folder_opener.files
     print("Files in folder:", files)
 
+    list_of_subjects_dict = []
+
     for file_name in files:
         file_path = os.path.join(folder_path, file_name)
         print(f"Processing file: {file_path}")
+    
         if os.path.isdir(file_path):
             continue  
 
@@ -242,16 +254,26 @@ if __name__ == "__main__":
         
         print(f"Extracted text content from {file_name}: {text_content}")
 
+        if not text_content:
+            print(f"No text content extracted from {file_name}. Skipping subject detection.")
+            files.remove(file_name)
+            continue
+
         subject_detector = detectSubjects(text_content)
-        print(f"Detected subjects in {file_name}: {subject_detector.subjects_dict}")    
+        print(f"Detected subjects in {file_name}: \n {subject_detector.subjects}")    
         
 
-        subjects = subject_detector.subjects_dict
-        print(f"Subjects detected in {file_name}: {subjects}")
+        subjects_dict = {file_name: subject_detector.subjects}
+        print(f"Subjects detected in {file_name}: {subjects_dict}")
 
-        top_topics = subject_detector.get_most_common_topics(5)
+        print(f"Document: {file_name}, Subjects: {subjects_dict}")
 
-        print(f"Document: {file_name}, Subjects: {subject_detector.subjects_dict}, Top Topics: {subject_detector.get_most_common_topics(5)}")
+        list_of_subjects_dict.append(subjects_dict)
+
+    compare_subjects = compareSubjects(list_of_subjects_dict)
+
+    print(f"Similarity Scores: {compare_subjects.similarity_scores}")
+
 
 
 
