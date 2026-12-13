@@ -52,9 +52,11 @@ class compareSubjects:
                 similarity = (intersection / union) * 100
                 print(f"Similarity between {key1} and {key2}: {similarity:.2f}%")
                 
+                if key1 not in self.similarity_scores:
+                    self.similarity_scores[key1] = {key2: similarity}
+                else: 
+                    self.similarity_scores[key1][key2] = similarity
 
-                self.similarity_scores[key1] = {key2: similarity}
-                
     def group_items(self, similarity_score, threshold):
         if similarity_score > threshold:
             #add a group
