@@ -47,7 +47,8 @@ class detectSubjects:
         self.subjects = []
 
         if self.text is None or self.text.strip() == "":
-            pass  # Handle empty text case
+            self.doc = None
+            self.subjects_dict = set()
         else:
             self.doc = self.load_text()
             self.subjects_dict = self.get_subjects_dict()
@@ -162,16 +163,43 @@ class openFolders:
 
     def remove_files(self):
         unsupported_files = []
+        corrupted_files = []
+
         for each in self.files:
-            self.detection_tool = detectDocumentType(each)
+            
             if each == "Error opening folder":
-                continue
-            elif self.detection_tool.file_type not in FILE_TYPES:
+                continue #Need to properly handle this case, maybe raise an exception or log it.
+
+            self.detection_tool = detectDocumentType(each)
+
+            if self.detection_tool.file_type not in FILE_TYPES:
                 unsupported_files.append(each)
             else:
-                continue
-        self.files = [f for f in self.files if f not in unsupported_files]
+                file_path = os.path.join(self.folder_path, each)
+                if not self._is_file_valid(file_path, self.detection_tool.file_type):
+                    corrupted_files.append(each)
 
+        self.files = [f for f in self.files if f not in unsupported_files and f not in corrupted_files]
+
+    def _is_file_valid(self, file_path, file_type):
+        """Validate that a file can be opened without errors."""
+        try:
+            if file_type == FILE_TYPES[0]:  # WordProcessing
+                Document(file_path)
+            elif file_type == FILE_TYPES[1]:  # Presentations
+                Presentation(file_path)
+            elif file_type == FILE_TYPES[4]:  # PDF
+                with pdfplumber.open(file_path) as pdf:
+                    pass
+            elif file_type == FILE_TYPES[3]:  # Text
+                Path(file_path).read_text(encoding="utf-8")
+            elif file_type == FILE_TYPES[2]:  # Spreadsheets
+                openpyxl.load_workbook(file_path, data_only=True)
+            return True
+        except Exception as e:
+            print(f"File validation failed for {file_path}: {str(e)}")
+            return False
+        
 if __name__ == "__main__":
     folder_path = 'C:\\Users\\debra\\Downloads\\'
     folder_opener = openFolders(folder_path)
@@ -197,7 +225,7 @@ if __name__ == "__main__":
         print(f"Detected subjects in {file_name}: {subject_detector.subjects_dict}")    
         
 
-        subjects = subject_detector.get_subjects_dict()
+        subjects = subject_detector.subjects_dict
         print(f"Subjects detected in {file_name}: {subjects}")
 
         top_topics = subject_detector.get_most_common_topics(5)
