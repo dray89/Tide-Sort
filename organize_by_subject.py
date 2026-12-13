@@ -389,30 +389,36 @@ if __name__ == "__main__":
     
         if os.path.isdir(file_path):
             continue  
-
-        document_opener = openDocuments(file_path)
+        try:
+            document_opener = openDocuments(file_path)
 
         
-        text_content = document_opener.open_document()
+            text_content = document_opener.open_document()
 
-        if not text_content:
-            files.remove(file_name)
-            continue
+            if not text_content:
+                files.remove(file_name)
+                continue
 
-        subject_detector = detectSubjects(text_content)
+            subject_detector = detectSubjects(text_content)
         
-        subjects_dict = {file_name: subject_detector.subjects}
+            subjects_dict = {file_name: subject_detector.subjects}
 
-        list_of_subjects_dict.append(subjects_dict)
+            list_of_subjects_dict.append(subjects_dict)
+        except Exception as e:
+            print(f" Error processing {file_name}: {str(e)}")
+            print("Skipping this file")
+            continue 
+    
+    if list_of_subjects_dict:
+        compare_subjects = compareSubjects(list_of_subjects_dict)
 
-    compare_subjects = compareSubjects(list_of_subjects_dict)
+        final_groups = compare_subjects.final_groups
 
-    final_groups = compare_subjects.final_groups
+        print("Final Groups", final_groups)
 
-    print("Final Groups", final_groups)
-
-    organizeDocuments(final_groups, folder_path)
-
+        organizeDocuments(final_groups, folder_path)
+    else: 
+        print("No files were successfully processed")
 
 
 
