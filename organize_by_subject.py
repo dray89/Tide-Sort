@@ -41,11 +41,19 @@ class compareSubjects:
                 
                 # Calculate similarity
                 c1, c2 = Counter(dict_a[key1]), Counter(dict_b[key2])
+                print("###################### DEBUG ############################# \n", c1)
+                print("###################### DEBUG ############################# \n", c2)
+                
                 intersection = sum((c1 & c2).values())
+                print("###################### DEBUG ############################# \n", intersection)
                 union = sum((c1 | c2).values())
+                print("###################### DEBUG ############################# \n", union)
 
                 similarity = (intersection / union) * 100
-                self.similarity_scores[i][j] = similarity
+                print(f"Similarity between {key1} and {key2}: {similarity:.2f}%")
+                
+
+                self.similarity_scores[key1] = {key2: similarity}
                 
     def group_items(self, similarity_score, threshold):
         if similarity_score > threshold:
