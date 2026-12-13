@@ -22,7 +22,8 @@ class compareSubjects:
         self.groups = {}
 
         self.get_similarity_scores()
-        self.group_items()
+        
+        self.final_groups = self.condense_groups()
 
     def get_similarity_scores(self):
         print("+++++++++++++++++++ DEBUG: ++++++++++++++++ \n", self.lists)
@@ -67,6 +68,7 @@ class compareSubjects:
                         similar[keys] = []
                     similar[keys].append(keys2)
         print("Similar items grouped together:", similar)
+        return similar
 
     def condense_groups(self):
         # for keyi, keyi + j until range of list of dicts finished, if keyi + j in keyi then move values of keyi + j into keyi and so forth until groups are condensed  
@@ -312,6 +314,7 @@ if __name__ == "__main__":
 
     print(f"Similarity Scores: {compare_subjects.similarity_scores}")
 
+    final_groups = self.compare_subjects.final_groups
 
 
 
