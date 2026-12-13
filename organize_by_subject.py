@@ -22,6 +22,7 @@ class compareSubjects:
         self.groups = {}
 
         self.get_similarity_scores()
+        self.group_items()
 
     def get_similarity_scores(self):
         print("+++++++++++++++++++ DEBUG: ++++++++++++++++ \n", self.lists)
@@ -57,11 +58,38 @@ class compareSubjects:
                 else: 
                     self.similarity_scores[key1][key2] = similarity
 
-    def group_items(self, similarity_score, threshold):
-        if similarity_score > threshold:
-            #add a group
-            self.groups 
+    def group_items(self):
+        similar = {}
+        for keys in self.similarity_scores:
+            for keys2 in self.similarity_scores[keys]:
+                if self.similarity_scores[keys][keys2] > 25:
+                    if keys not in similar:
+                        similar[keys] = []
+                    similar[keys].append(keys2)
+        print("Similar items grouped together:", similar)
 
+    def condense_groups(self):
+        # for keyi, keyi + j until range of list of dicts finished, if keyi + j in keyi then move values of keyi + j into keyi and so forth until groups are condensed  
+        similar = self.group_items()
+        
+        for _ in range(len(similar)):
+            keys_list = list(similar.keys())
+
+            for i in range(len(keys_list)):
+                for j in range(i+1, len(keys_list)):
+                    keyi = keys_list[i]
+                    keyj = keys_list[j]
+
+                    if keyi not in similar or keyj not in similar:
+                        continue
+
+                    #if keyj appears in keyi's list, merge them without duplication
+                    if keyj in similar[keyi]:
+                        similar[keyi] = list(set(similar[keyi]) | set(similar[keyj]))
+                        del similar[keyj]
+                        
+        print("Condensed groups:", similar)
+        return similar
 
 class detectSubjects:
     def __init__(self, text):
