@@ -175,6 +175,9 @@ class compareSubjects:
     def condense_groups(self):
         # for keyi, keyi + j until range of list of dicts finished, if keyi + j in keyi then move values of keyi + j into keyi and so forth until groups are condensed  
         similar = self.group_items()
+
+        if not similar:
+            similar = {}
         
         for _ in range(len(similar)):
             keys_list = list(similar.keys())
@@ -191,7 +194,6 @@ class compareSubjects:
                     if keyj in similar[keyi]:
                         similar[keyi] = list(set(similar[keyi]) | set(similar[keyj]))
                         del similar[keyj]
-
 
         print("Condensed groups:", similar)
         return similar
