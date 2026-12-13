@@ -11,9 +11,122 @@ import os
 from pptx import Presentation
 import re 
 import openpyxl
+import shutil
 # Reference: https://spacy.io/api/doc
 
 FILE_TYPES = ['WordProcessing', 'Presentations', 'Spreadsheets', 'Text', 'PDF']
+
+
+class organizeDocuments:
+    def __init__(self, final_groups, folder_path):
+        self.folder_path = folder_path
+        self.final_groups = final_groups
+        self.file_types = file_types()
+        self.results = {
+            'files_moved': 0,
+            'folders_created': [],
+            'errors': [],
+            'skipped': 0,
+            'file_moves': []  # Track individual file moves
+        }
+        result = self.organize_files()
+        print("*************************DEBUG*********************\n", result)
+        print("*************************DEBUG*********************\n", self.results)
+
+    def define_folder_names(self):
+        folder_names = list(self.final_groups.keys())
+        return folder_names
+
+    def organize_files(self):
+        counter = 0
+        valid, abs_path, error = check_path(self.folder_path)
+        if not valid:
+            return False, {'errors': [error], 'files_moved': 0, 'folders_created': [], 'skipped': 0, 'file_moves': []}
+        
+        directory = abs_path
+        folder_names = self.define_folder_names()
+
+        # Create target folder
+        try:
+            for folder in folder_names:
+                original_file = folder
+                folder_name = Path(folder).stem + "_grouped"
+
+                dest_folder = os.path.join(directory, folder_name)
+                if not os.path.exists(dest_folder):
+                    os.makedirs(dest_folder)
+                    print("CREATED FOLDER: ", dest_folder)
+
+                    if folder_name not in self.results['folders_created']:
+                        self.results['folders_created'].append(folder_name)
+                        print("ADDED FOLDER TO RESULTS: ", folder_name)
+
+                original_file_path = os.path.join(directory, original_file)
+
+                if os.path.exists(original_file_path):
+                    try:
+                        shutil.move(original_file_path, dest_folder)
+                        self.results['files_moved'] += 1
+                    except Exception as e:
+                        self.results['errors'].append(f"Failed to move {original_file}: {str(e)}")
+                        print(f"Failed to move {original_file}: {str(e)}")
+                else:
+                    self.results['errors'].append(f"File not found: {original_file}")
+                    print(f"File not found: {original_file}")
+
+                for filename in self.final_groups[folder]:
+
+                    file_path = os.path.join(directory, filename)
+                
+                    print(f"Processing Filename: {filename}")
+
+                    if not os.path.exists(file_path):
+                        self.results['errors'].append(f"File not found: {filename}")
+                        print(f"File not found: {filename}")
+                        continue
+
+                    dest_path = os.path.join(dest_folder, filename)
+                    print("DESTINATION PATH: ", dest_path)
+                    # Track individual file move
+                    ext = os.path.splitext(filename)[1]
+                
+                    # Move the file to determined folder
+                    try:
+
+                        # Handle duplicate filenames
+                        if os.path.exists(dest_path):
+                            base, ext = os.path.splitext(filename)
+                            counter = 1
+                            while os.path.exists(dest_path):
+                                new_name = f"{base}_{counter}{ext}"
+                                dest_path = os.path.join(dest_folder, new_name)
+                                counter += 1
+                            print("&&&&&&&&&&&&&&&&& DEBUG &&&&&&&&&&&&&&&&&& /n Found Duplicates:", counter)
+                        
+                        shutil.move(file_path, dest_path)
+                        self.results['file_moves'].append({
+                        'filename': os.path.basename(dest_path),  # Use final filename (handles renames)
+                        'origin_path': file_path,
+                        'dest_path': dest_path,
+                        'extension': ext if ext else "Unknown"
+                    })
+                        print("Moved file", filename)
+                        self.results['files_moved'] += 1
+                        print(self.results['files_moved'])
+
+                    except Exception as e:
+                        self.results['errors'].append(f"Failed to move {filename}: {str(e)}")
+                        print(f"Failed to move {filename}: {str(e)}")
+
+                
+                
+            return True, self.results
+
+        except Exception as e:
+            self.results['errors'].append(f"Error during organization: {str(e)}")
+            print(f"Error during organization: {str(e)}")
+            return False, self.results
+
 
 class compareSubjects:
     def __init__(self, list_of_dicts_of_lists):
@@ -26,33 +139,23 @@ class compareSubjects:
         self.final_groups = self.condense_groups()
 
     def get_similarity_scores(self):
-        print("+++++++++++++++++++ DEBUG: ++++++++++++++++ \n", self.lists)
+
         for i in range(len(self.lists)):
-            print("++++++++++++++ DEBUG +++++++++++++++++++ \n", i)
             for j in range(i + 1, len(self.lists)):
                 
                 dict_a = self.lists[i]
                 dict_b = self.lists[j]
 
                 key1, key2 = list(self.lists[i].keys())[0] , list(self.lists[j].keys())[0]
-
-                print("################### DEBUG ############################### \n" , key1)
-                print("###################### DEBUG ############################# \n", dict_a[key1])
-                print("###################### DEBUG ############################# \n", key2)
-                print("###################### DEBUG ############################# \n", dict_b[key2])
                 
                 # Calculate similarity
                 c1, c2 = Counter(dict_a[key1]), Counter(dict_b[key2])
-                print("###################### DEBUG ############################# \n", c1)
-                print("###################### DEBUG ############################# \n", c2)
                 
                 intersection = sum((c1 & c2).values())
-                print("###################### DEBUG ############################# \n", intersection)
-                union = sum((c1 | c2).values())
-                print("###################### DEBUG ############################# \n", union)
 
+                union = sum((c1 | c2).values())
+   
                 similarity = (intersection / union) * 100
-                print(f"Similarity between {key1} and {key2}: {similarity:.2f}%")
                 
                 if key1 not in self.similarity_scores:
                     self.similarity_scores[key1] = {key2: similarity}
@@ -67,7 +170,6 @@ class compareSubjects:
                     if keys not in similar:
                         similar[keys] = []
                     similar[keys].append(keys2)
-        print("Similar items grouped together:", similar)
         return similar
 
     def condense_groups(self):
@@ -89,7 +191,8 @@ class compareSubjects:
                     if keyj in similar[keyi]:
                         similar[keyi] = list(set(similar[keyi]) | set(similar[keyj]))
                         del similar[keyj]
-                        
+
+
         print("Condensed groups:", similar)
         return similar
 
@@ -286,37 +389,27 @@ if __name__ == "__main__":
             continue  
 
         document_opener = openDocuments(file_path)
-        print(f"Opening document: {file_path}")
-        print(f"Detected file type: {detectDocumentType(file_name).file_type}")
-        print(f"Detected file name: {file_name}")
+
         
         text_content = document_opener.open_document()
-        
-        print(f"Extracted text content from {file_name}: {text_content}")
 
         if not text_content:
-            print(f"No text content extracted from {file_name}. Skipping subject detection.")
             files.remove(file_name)
             continue
 
         subject_detector = detectSubjects(text_content)
-        print(f"Detected subjects in {file_name}: \n {subject_detector.subjects}")    
         
-
         subjects_dict = {file_name: subject_detector.subjects}
-        print(f"Subjects detected in {file_name}: {subjects_dict}")
-
-        print(f"Document: {file_name}, Subjects: {subjects_dict}")
 
         list_of_subjects_dict.append(subjects_dict)
 
     compare_subjects = compareSubjects(list_of_subjects_dict)
 
-    print(f"Similarity Scores: {compare_subjects.similarity_scores}")
+    final_groups = compare_subjects.final_groups
 
-    final_groups = self.compare_subjects.final_groups
+    print("Final Groups", final_groups)
 
-
+    organizeDocuments(final_groups, folder_path)
 
 
 
