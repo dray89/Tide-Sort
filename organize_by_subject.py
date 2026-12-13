@@ -14,11 +14,12 @@ import openpyxl
 
 FILE_TYPES = ['WordProcessing', 'Presentations', 'Spreadsheets', 'Text', 'PDF']
 
-class compare_subjects:
+class compareSubjects:
     def __init__(self, list_of_dicts_of_lists):
         self.lists = list_of_dicts_of_lists
         self.similarity_scores = {}
         self.groups = {}
+        self.get_simmilarity_scores()
 
     def get_simmilarity_scores(self):
         for i in range(len(self.lists)):
@@ -54,10 +55,15 @@ class detectSubjects:
             self.subjects_dict = self.get_subjects_dict()
 
     def get_subjects_dict(self):
-        dict_of_subjects = {chunk.root.lemma_.lower()
-                              for chunk in self.doc.noun_chunks
-                              if chunk.root.pos_ in ("NOUN", "PROPN") and not chunk.root.is_stop}
-        return dict_of_subjects 
+        named_entities = {ent.text.lower() for ent in self.doc.ents if ent.label_ in ("PERSON", "ORG", "GPE", "LOC")}
+
+        common_nouns = {chunk.root.lemma_.lower() for chunk in self.doc.noun_chunks if chunk.root.pos_ == "NOUN" and not chunk.root.is_stop
+                        and len(chunk.root.text) > 4  # Only meaningful-length nouns
+                        and chunk.root.lemma_.isupper() == False}  # Exclude all-caps abbreviations
+
+        dict_of_subjects = named_entities | common_nouns
+        return dict_of_subjects
+
 
     def get_most_common_topics(self, num):
         return Counter(self.subjects_dict).most_common(num)
@@ -65,7 +71,7 @@ class detectSubjects:
     def load_text(self):
         nlp = spacy.load("en_core_web_md")
         doc = nlp(self.text)
-        return doc 
+        return doc
 
 
 class openDocuments:
@@ -93,10 +99,25 @@ class openDocuments:
         return full_text
 
     def open_pdf(self):
+        """Extract text from PDF with better word spacing."""
+        import PyPDF2
+        
         full_text = []
-        with pdfplumber.open(self.document_path) as pdf:
-            for page in pdf.pages:
-                full_text.append(page.extract_text())
+        try:
+            with open(self.document_path, 'rb') as file:
+                pdf_reader = PyPDF2.PdfReader(file)
+                for page_num, page in enumerate(pdf_reader.pages):
+                    text = page.extract_text()
+                    if text:
+                        full_text.append(text)
+        except Exception as e:
+            # Fallback to pdfplumber if PyPDF2 fails
+            with pdfplumber.open(self.document_path) as pdf:
+                for page in pdf.pages:
+                    text = page.extract_text()
+                    if text:
+                        full_text.append(text)
+        
         return "\n".join(full_text)
 
     def open_txt(self):
@@ -231,5 +252,12 @@ if __name__ == "__main__":
         top_topics = subject_detector.get_most_common_topics(5)
 
         print(f"Document: {file_name}, Subjects: {subject_detector.subjects_dict}, Top Topics: {subject_detector.get_most_common_topics(5)}")
+
+
+
+
+
+
+
 
 
