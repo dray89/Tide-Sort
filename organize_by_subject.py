@@ -75,15 +75,15 @@ class openDocuments:
     def open_document(self):
         file_type = detectDocumentType(Path(self.document_path).name).file_type
         if file_type == FILE_TYPES[0]:
-            self.open_word()
+            return self.open_word()
         elif file_type == FILE_TYPES[1]:
-            self.open_pptx()
+            return self.open_pptx()
         elif file_type == FILE_TYPES[4]:
-            self.open_pdf()
+            return self.open_pdf()
         elif file_type == FILE_TYPES[3]:
-            self.open_txt()
+            return self.open_txt()
         elif file_type == FILE_TYPES[2]:
-            self.open_xlsx()
+            return self.open_xlsx()
         else:
             pass
 
