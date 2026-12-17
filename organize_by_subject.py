@@ -12,10 +12,16 @@ from pptx import Presentation
 import re 
 import openpyxl
 import shutil
+import keyword
+
 # Reference: https://spacy.io/api/doc
 
 FILE_TYPES = ['WordProcessing', 'Presentations', 'Spreadsheets', 'Text', 'PDF']
 
+def is_valid_key(key: str) -> bool:
+  # Must be a string, follow identifier rules (a-z, A-Z, 0-9, _),
+  # not start with a number, and not be a reserved Python keyword (like 'class' or 'def')
+  return isinstance(key, str) and key.isidentifier() and not keyword.iskeyword(key)
 
 class organizeDocuments:
     def __init__(self, final_groups, folder_path):
@@ -38,6 +44,8 @@ class organizeDocuments:
         return folder_names
 
     def organize_files(self):
+        #With organize by file names, this works and organizes but loops through in such a way where it doesn't find files it has already organized
+        # Need to implement custom logic to avoid unnecessary errors and steps
         counter = 0
         valid, abs_path, error = check_path(self.folder_path)
         if not valid:
@@ -390,10 +398,32 @@ class organizeDocumentNames:
 
                 similarity = self.calculate_similarity(name1, name2)
 
-                if similarity > 0.7:  # Threshold for similarity
-                    if name1 not in similar_names:
-                        similar_names[name1] = []
-                    similar_names[name1].append(name2)
+                if similarity > 0.25:  # Threshold for similarity
+                    print(f"DEBUG ************************ \n Similarity between '{name1}' and '{name2}': {similarity:.2f}")
+
+                    if is_valid_key(name1):
+                        print(f"DEBUG ************************ \n '{name1}' is a valid key.")
+                        file_name = name1
+                    else:
+                        print(f"DEBUG ************************ \n '{name1}' is NOT a valid key. Skipping.")
+                        intersection = self.get_intersection(name1, name2)
+                        file_name = max(intersection, key=len) if intersection else set(name1).split()[0]  # Fallback to first word if no intersection
+                        if not is_valid_key(file_name):
+                            print(f"DEBUG ************************ \n '{file_name}' derived from intersection is NOT a valid key.")
+                            for each in set(file_name):
+                                if is_valid_key(each):
+                                    file_name = each
+                                    print(f"DEBUG ************************ \n Using '{file_name}' as a valid key from intersection.")
+                                    break
+                    
+                    if file_name not in similar_names and is_valid_key(file_name):
+                        print(f"DEBUG ************************ \n Adding '{file_name}' to similar_names dictionary.")
+                        similar_names[file_name] = []
+                        print(f"Confirming file_name in similar_names: {similar_names.get(file_name)}")
+                    similar_names[file_name].append(self.files[i])
+                    similar_names[file_name].append(self.files[j])
+                    print(f"DEBUG ************************ \n Added '{self.files[j]}' and '{self.files[i]}' to similar_names under '{file_name}'. Current list: {similar_names[file_name]}")
+
 
         return similar_names
 
@@ -401,10 +431,22 @@ class organizeDocumentNames:
     def calculate_similarity(self, name1, name2):
         """Calculate similarity between two names using a simple ratio."""
         set1 = set(name1.split())
+        print("SET1:", set1)
         set2 = set(name2.split())
+        print("SET2:", set2)
         intersection = len(set1.intersection(set2))
+        print("INTERSECTION:", intersection)
         union = len(set1.union(set2))
+        print("UNION:", union)
+        print("SIMILARITY:", intersection / union if union > 0 else "Union < 0")
+
         return intersection / union if union > 0 else 0
+
+    def get_intersection(self, name1, name2):
+        """Get the intersection of two names."""
+        set1 = set(name1.split())
+        set2 = set(name2.split())
+        return set1.intersection(set2)
 
 if __name__ == "__main__":
     folder_path = 'C:\\Users\\debra\\Downloads\\'
@@ -418,11 +460,18 @@ if __name__ == "__main__":
     compare_content = False
 
     if detect_version_names:
+        print("DEBUG ************************ \n Initial Files are:", files)
         name_reader = organizeDocumentNames(files)
-        text_content = name_reader.find_similar_names()
-        compare_subjects_object = compareSubjects(text_content)
-        final_groups = compare_subjects_object.condense_groups(text_content)
-    
+        print("DEBUG ************************ \n name_reader is: ", name_reader)
+        
+        similar_dictionary = name_reader.find_similar_names()
+        print("DEBUG ************************ \n similar_dictionary:", similar_dictionary)
+        compare_subjects_object = compareSubjects(similar_dictionary)
+        print("DEBUG ************************ \n compare_subjects_object", compare_subjects_object)
+        print("DEBUG ************************ \n similar", compare_subjects_object.similar)
+        final_groups = compare_subjects_object.condense_groups(similar_dictionary)
+        print("DEBUG ************************ \n FINAL GROUPS", final_groups)
+
     if compare_content:
         for file_name in files:
             file_path = os.path.join(folder_path, file_name)
