@@ -433,45 +433,7 @@ class organizeDocumentNames:
         similar_names = {k: list(set(v)) for k, v in similar_names.items()}
         return similar_names
 
-
     def calculate_similarity(self, name1, name2):
-        """Calculate similarity using multiple complementary metrics."""
-
-        set1 = set(name1.split())
-        set2 = set(name2.split())
-
-        if not set1 or not set2:
-            return 0
-
-        intersection = set1.intersection(set2)
-        union = set1.union(set2)
-
-        # 1. Jaccard similarity
-        jaccard = len(intersection) / len(union)
-
-        # 2. Cosine similarity (binary term vectors)
-        cosine = len(intersection) / (
-            (len(set1) * len(set2)) ** 0.5
-        )
-
-        # 3. Containment similarity
-        containment = len(intersection) / min(len(set1), len(set2))
-
-        # Weighted combination
-        similarity = (
-            0.20 * jaccard +
-            0.30 * cosine +
-            0.50 * containment
-        )
-
-        print(f"Jaccard: {jaccard:.3f}")
-        print(f"Cosine: {cosine:.3f}")
-        print(f"Containment: {containment:.3f}")
-        print(f"Combined similarity: {similarity:.3f}")
-
-        return similarity
-
-    def calculate_similarity_original(self, name1, name2):
         """Calculate similarity between two names using a simple ratio."""
         set1 = set(name1.split())
         print("SET1:", set1)
