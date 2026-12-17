@@ -13,6 +13,7 @@ import re
 import openpyxl
 import shutil
 import keyword
+from collections import defaultdict
 
 # Reference: https://spacy.io/api/doc
 
@@ -44,8 +45,6 @@ class organizeDocuments:
         return folder_names
 
     def organize_files(self):
-        #With organize by file names, this works and organizes but loops through in such a way where it doesn't find files it has already organized
-        # Need to implement custom logic to avoid unnecessary errors and steps
         counter = 0
         valid, abs_path, error = check_path(self.folder_path)
         if not valid:
@@ -386,6 +385,13 @@ class organizeDocumentNames:
     def __init__(self, files):
         self.files = files
 
+    def normalize_names(self):
+        """Group files that share the same normalized name"""
+        groups = defaultdict(list)
+        for f in self.files:
+            groups[self.normalize_name(f)].append(f)
+        return {name: files for name, files in groups.items() if len(files)>1}
+
     def find_similar_names(self):
         """Find similar document names based on a similarity threshold."""
         similar_names = {}
@@ -393,8 +399,8 @@ class organizeDocumentNames:
         for i in range(len(self.files)):
             for j in range(i + 1, len(self.files)):
 
-                name1 = Path(self.files[i]).stem.lower()
-                name2 = Path(self.files[j]).stem.lower()
+                name1 = self.normalize_name(self.files[i])
+                name2 = self.normalize_name(self.files[j])
 
                 similarity = self.calculate_similarity(name1, name2)
 
@@ -447,6 +453,22 @@ class organizeDocumentNames:
         set1 = set(name1.split())
         set2 = set(name2.split())
         return set1.intersection(set2)
+
+    def normalize_name(self, filename):
+        """Reduce a filename to its base name by stripping copy/version noise."""
+        stem = Path(filename).stem.lower().strip()
+
+        # strip trailing " - copy", " copy", " (2)"; loop because they stack
+        previous = None
+        while previous != stem:
+            previous = stem
+            stem = re.sub(r'\s*-\s*copy$', '', stem)
+            stem = re.sub(r'\s+copy$', '', stem)
+            stem = re.sub(r'\s*\(\d+\)$', '', stem)
+
+        # strip a leading "(1) ", "1 ", "1_", "1-" (1-2 digits so "2027_budget" survives)
+        stem = re.sub(r'^\(?\d{1,2}\)?[\s_\-]+', '', stem)
+        return stem.strip()
 
 if __name__ == "__main__":
     folder_path = 'C:\\Users\\debra\\Downloads\\'
