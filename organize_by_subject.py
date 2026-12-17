@@ -135,8 +135,8 @@ class compareSubjects:
         self.groups = {}
 
         self.get_similarity_scores()
-        
-        self.final_groups = self.condense_groups()
+        self.similar = self.group_items()
+        self.final_groups = self.condense_groups(self.similar)
 
     def get_similarity_scores(self):
 
@@ -172,9 +172,8 @@ class compareSubjects:
                     similar[keys].append(keys2)
         return similar
 
-    def condense_groups(self):
+    def condense_groups(self, similar):
         # for keyi, keyi + j until range of list of dicts finished, if keyi + j in keyi then move values of keyi + j into keyi and so forth until groups are condensed  
-        similar = self.group_items()
 
         if not similar:
             similar = {}
@@ -374,7 +373,39 @@ class openFolders:
         except Exception as e:
             print(f"File validation failed for {file_path}: {str(e)}")
             return False
+
+class organizeDocumentNames:
+    def __init__(self, files):
+        self.files = files
+
+    def find_similar_names(self):
+        """Find similar document names based on a similarity threshold."""
+        similar_names = {}
         
+        for i in range(len(self.files)):
+            for j in range(i + 1, len(self.files)):
+
+                name1 = Path(self.files[i]).stem.lower()
+                name2 = Path(self.files[j]).stem.lower()
+
+                similarity = self.calculate_similarity(name1, name2)
+
+                if similarity > 0.7:  # Threshold for similarity
+                    if name1 not in similar_names:
+                        similar_names[name1] = []
+                    similar_names[name1].append(name2)
+
+        return similar_names
+
+
+    def calculate_similarity(self, name1, name2):
+        """Calculate similarity between two names using a simple ratio."""
+        set1 = set(name1.split())
+        set2 = set(name2.split())
+        intersection = len(set1.intersection(set2))
+        union = len(set1.union(set2))
+        return intersection / union if union > 0 else 0
+
 if __name__ == "__main__":
     folder_path = 'C:\\Users\\debra\\Downloads\\'
     folder_opener = openFolders(folder_path)
@@ -383,42 +414,53 @@ if __name__ == "__main__":
 
     list_of_subjects_dict = []
 
-    for file_name in files:
-        file_path = os.path.join(folder_path, file_name)
-        print(f"Processing file: {file_path}")
+    detect_version_names = True
+    compare_content = False
+
+    if detect_version_names:
+        name_reader = organizeDocumentNames(files)
+        text_content = name_reader.find_similar_names()
+        compare_subjects_object = compareSubjects(text_content)
+        final_groups = compare_subjects_object.condense_groups(text_content)
     
-        if os.path.isdir(file_path):
-            continue  
-        try:
-            document_opener = openDocuments(file_path)
-
-        
-            text_content = document_opener.open_document()
-
-            if not text_content:
-                files.remove(file_name)
-                continue
-
-            subject_detector = detectSubjects(text_content)
-        
-            subjects_dict = {file_name: subject_detector.subjects}
-
-            list_of_subjects_dict.append(subjects_dict)
-        except Exception as e:
-            print(f" Error processing {file_name}: {str(e)}")
-            print("Skipping this file")
-            continue 
+    if compare_content:
+        for file_name in files:
+            file_path = os.path.join(folder_path, file_name)
+            print(f"Processing file: {file_path}")
     
-    if list_of_subjects_dict:
-        compare_subjects = compareSubjects(list_of_subjects_dict)
+            if os.path.isdir(file_path):
+                continue  
+            try:
+            
+                if compare_content:
+                    document_opener = openDocuments(file_path)
+                    text_content = document_opener.open_document()
 
-        final_groups = compare_subjects.final_groups
+                if not text_content:
+                    files.remove(file_name)
+                    continue
 
+                subject_detector = detectSubjects(text_content)
+        
+                subjects_dict = {file_name: subject_detector.subjects}
+
+                list_of_subjects_dict.append(subjects_dict)
+            except Exception as e:
+                print(f" Error processing {file_name}: {str(e)}")
+                print("Skipping this file")
+                continue 
+    
+        if list_of_subjects_dict:
+            compare_subjects = compareSubjects(list_of_subjects_dict)
+
+            final_groups = compare_subjects.final_groups
+        else: 
+            print("No files were successfully processed")
+
+    if final_groups:
         print("Final Groups", final_groups)
-
         organizeDocuments(final_groups, folder_path)
-    else: 
-        print("No files were successfully processed")
+
 
 
 
