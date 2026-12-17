@@ -435,6 +435,43 @@ class organizeDocumentNames:
 
 
     def calculate_similarity(self, name1, name2):
+        """Calculate similarity using multiple complementary metrics."""
+
+        set1 = set(name1.split())
+        set2 = set(name2.split())
+
+        if not set1 or not set2:
+            return 0
+
+        intersection = set1.intersection(set2)
+        union = set1.union(set2)
+
+        # 1. Jaccard similarity
+        jaccard = len(intersection) / len(union)
+
+        # 2. Cosine similarity (binary term vectors)
+        cosine = len(intersection) / (
+            (len(set1) * len(set2)) ** 0.5
+        )
+
+        # 3. Containment similarity
+        containment = len(intersection) / min(len(set1), len(set2))
+
+        # Weighted combination
+        similarity = (
+            0.20 * jaccard +
+            0.30 * cosine +
+            0.50 * containment
+        )
+
+        print(f"Jaccard: {jaccard:.3f}")
+        print(f"Cosine: {cosine:.3f}")
+        print(f"Containment: {containment:.3f}")
+        print(f"Combined similarity: {similarity:.3f}")
+
+        return similarity
+
+    def calculate_similarity_original(self, name1, name2):
         """Calculate similarity between two names using a simple ratio."""
         set1 = set(name1.split())
         print("SET1:", set1)
@@ -488,11 +525,7 @@ if __name__ == "__main__":
         
         similar_dictionary = name_reader.find_similar_names()
         print("DEBUG ************************ \n similar_dictionary:", similar_dictionary)
-        compare_subjects_object = compareSubjects(similar_dictionary)
-        print("DEBUG ************************ \n compare_subjects_object", compare_subjects_object)
-        print("DEBUG ************************ \n similar", compare_subjects_object.similar)
-        final_groups = compare_subjects_object.condense_groups(similar_dictionary)
-        print("DEBUG ************************ \n FINAL GROUPS", final_groups)
+        final_groups = similar_dictionary
 
     if compare_content:
         for file_name in files:
