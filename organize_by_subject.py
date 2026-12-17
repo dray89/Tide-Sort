@@ -407,7 +407,7 @@ class organizeDocumentNames:
                     else:
                         print(f"DEBUG ************************ \n '{name1}' is NOT a valid key. Skipping.")
                         intersection = self.get_intersection(name1, name2)
-                        file_name = max(intersection, key=len) if intersection else set(name1).split()[0]  # Fallback to first word if no intersection
+                        file_name = max(intersection, key=len) if intersection else name1.split()[0] # Fallback to first word if no intersection
                         if not is_valid_key(file_name):
                             print(f"DEBUG ************************ \n '{file_name}' derived from intersection is NOT a valid key.")
                             for each in set(file_name):
@@ -424,7 +424,7 @@ class organizeDocumentNames:
                     similar_names[file_name].append(self.files[j])
                     print(f"DEBUG ************************ \n Added '{self.files[j]}' and '{self.files[i]}' to similar_names under '{file_name}'. Current list: {similar_names[file_name]}")
 
-
+        similar_names = {k: list(set(v)) for k, v in similar_names.items()}
         return similar_names
 
 
