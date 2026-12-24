@@ -1,4 +1,5 @@
 import spacy
+import math
 from collections import Counter
 from docx import Document
 import PyPDF2
@@ -469,6 +470,52 @@ class organizeDocumentNames:
         stem = re.sub(r'^\(?\d{1,2}\)?[\s_\-]+', '', stem)
         return stem.strip()
 
+class newSimilarityCalculation:
+
+    def __init__(self, files):
+        self.files = files
+        self.idf_scores = self.calculate_idf()
+
+        print("\n******** IDF SCORES ********")
+
+        for word, score in sorted(
+            self.idf_scores.items(),
+            key=lambda x: x[1]
+        ):
+            print(f"{word}: {score:.3f}")
+
+    def normalize_name(self, filename):
+        """Standardize filename tokens without changing their meaning."""
+
+        stem = Path(filename).stem.lower()
+        stem = re.sub(r'[^a-z0-9\s]', ' ', stem)
+
+        return stem
+
+    def calculate_idf(self):
+        """Calculate inverse document frequency for filename tokens."""
+
+        document_frequency = Counter()
+
+        for filename in self.files:
+            normalized = self.normalize_name(filename)
+            tokens = set(normalized.split())
+
+            document_frequency.update(tokens)
+
+        total_documents = len(self.files)
+
+        idf_scores = {}
+
+        for word, frequency in document_frequency.items():
+            idf_scores[word] = (
+                math.log(
+                    (total_documents + 1) / (frequency + 1)
+                ) + 1
+            )
+
+        return idf_scores
+
 if __name__ == "__main__":
     folder_path = 'C:\\Users\\debra\\Downloads\\'
     folder_opener = openFolders(folder_path)
@@ -477,8 +524,15 @@ if __name__ == "__main__":
 
     list_of_subjects_dict = []
 
-    detect_version_names = True
+    detect_version_names = False
     compare_content = False
+    new_similarity_scores = True
+
+
+    if new_similarity_scores:
+        print("\n******** TESTING NEW SIMILARITY CALCULATION ********")
+        similarity_calculator = newSimilarityCalculation(files)
+        final_groups = None
 
     if detect_version_names:
         print("DEBUG ************************ \n Initial Files are:", files)
