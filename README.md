@@ -1,3 +1,5 @@
+
+
 # Tide Sort
 
 **Tide Sort** is a local, rule-based desktop file organizer by Kitchen Table Tech (available on the Microsoft Store) that sorts the files in any chosen folder strictly by **file extension**.
