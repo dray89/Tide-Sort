@@ -1,7 +1,9 @@
 # Tide Sort
 
 <img width="902" height="739" alt="thumb" src="https://github.com/user-attachments/assets/54419c7d-7619-406f-a0b5-091c4f7cca6c" />
-
+<img width="892" height="727" alt="Screenshot 2027-01-01 075456" src="https://github.com/user-attachments/assets/51ad0e4a-1218-4738-961e-b029039a5c01" />
+<img width="895" height="743" alt="Screenshot 2027-01-01 075519" src="https://github.com/user-attachments/assets/664ce31e-b713-45c6-8f09-b1aeea9950e0" />
+<img width="895" height="735" alt="Screenshot 2027-01-01 075606" src="https://github.com/user-attachments/assets/0f037d8c-a1b6-499a-83d3-80637c766a9e" />
 
 **Tide Sort** is a local, rule-based desktop file organizer by Kitchen Table Tech (available on the Microsoft Store) that sorts the files in any chosen folder strictly by **file extension**.
 
